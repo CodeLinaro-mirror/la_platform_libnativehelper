@@ -87,10 +87,6 @@ cc_test {
     static_libs: ["libnativehelper_lazy"],
 }
 
-// Tests for internal functions that aren't present in the APEX stub API. Use
-// `bootstrap:true` to bypass the stub library. This test won't link when
-// prebuilts are preferred, because we cannot link against the source variant
-// then.
 // TODO(b/180107266): Enable in TEST_MAPPING. Also use a better way than
 // `bootstrap:true` - `test_for` ought to work but fails because the test is
 // host enabled so host variants of the APEXes are expected.
@@ -103,8 +99,9 @@ cc_test {
         "ExpandableString_test.cpp",
         "JniInvocation_test.cpp",
     ],
-    bootstrap: true,
-    shared_libs: ["libnativehelper"],
+    // Tests for internal functions that aren't present in the APEX stub API. Use
+    // `#impl` to link against the implementation.
+    shared_libs: ["libnativehelper#impl"],
 }
 
 cc_library {
