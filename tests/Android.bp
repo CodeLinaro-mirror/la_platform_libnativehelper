@@ -87,10 +87,6 @@ cc_test {
     static_libs: ["libnativehelper_lazy"],
 }
 
-// Tests for internal functions that aren't present in the APEX stub API. Use
-// `bootstrap:true` to bypass the stub library. This test won't link when
-// prebuilts are preferred, because we cannot link against the source variant
-// then.
 // TODO(b/180107266): Enable in TEST_MAPPING. Also use a better way than
 // `bootstrap:true` - `test_for` ought to work but fails because the test is
 // host enabled so host variants of the APEXes are expected.
@@ -103,8 +99,9 @@ cc_test {
         "ExpandableString_test.cpp",
         "JniInvocation_test.cpp",
     ],
-    bootstrap: true,
-    shared_libs: ["libnativehelper"],
+    // Tests for internal functions that aren't present in the APEX stub API. Use
+    // `#impl` to link against the implementation.
+    shared_libs: ["libnativehelper#impl"],
 }
 
 cc_library {
@@ -112,12 +109,11 @@ cc_library {
     defaults: [
         "libnativehelper_common_test_defaults",
     ],
-    host_supported: false,
+    host_supported: true,
     srcs: [
         "libnativehelper_test.cpp",
     ],
     shared_libs: [
-        "libnativehelper",
         "liblog",
     ],
     static_libs: [
@@ -125,19 +121,40 @@ cc_library {
         "libgmock",
         "libnativetesthelper_jni",
     ],
+    target: {
+        android: {
+            shared_libs: [
+                "libnativehelper",
+            ],
+        },
+        host: {
+            static_libs: [
+                "libnativehelper_any_vm",
+            ],
+        },
+    },
+}
+
+// This library is also used by LibnativehelperInternalTestCasesRavenwood for host side tests.
+java_library {
+    name: "LibnativehelperInternalTestLib",
+    host_supported: true,
+    srcs: [
+        "src/**/*.java",
+    ],
+    static_libs: [
+        "nativetesthelper",
+    ],
 }
 
 android_test {
     name: "LibnativehelperInternalTestCases",
-    srcs: [
-        "src/**/*.java",
-    ],
     jni_libs: [
         "libnativehelper_internal_tests_jni",
     ],
     static_libs: [
+        "LibnativehelperInternalTestLib",
         "ctstestrunner-axt",
-        "nativetesthelper",
     ],
     manifest: "AndroidManifest.xml",
     test_suites: ["general-tests"],
