@@ -22,16 +22,18 @@
 
 class ScopedLocalFrame {
 public:
-    explicit ScopedLocalFrame(JNIEnv* env) : mEnv(env) {
-        mEnv->PushLocalFrame(128);
+    explicit ScopedLocalFrame(JNIEnv* env) : mEnv(env), mPushed(mEnv->PushLocalFrame(128) == 0) {
     }
 
     ~ScopedLocalFrame() {
-        mEnv->PopLocalFrame(nullptr);
+        if (mPushed) {
+            mEnv->PopLocalFrame(nullptr);
+        }
     }
 
 private:
     JNIEnv* const mEnv;
+    const bool mPushed;
 
     DISALLOW_COPY_AND_ASSIGN(ScopedLocalFrame);
 };
