@@ -113,7 +113,7 @@ public:
   }
 
   size_t size() const noexcept {
-    return strlen(utf_chars_);
+    return utf_chars_ == nullptr ? 0 : strlen(utf_chars_);
   }
 
   const char& operator[](size_t n) const noexcept {
@@ -121,7 +121,9 @@ public:
   }
 
 #if __has_include(<string_view>)
-  operator std::string_view() const noexcept { return utf_chars_; }
+  operator std::string_view() const noexcept {
+    return utf_chars_ == nullptr ? std::string_view() : std::string_view(utf_chars_);
+  }
 #endif
 
 protected:
